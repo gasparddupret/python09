@@ -35,7 +35,7 @@ class AlienContact(BaseModel):
         contact = self.contact_type.value
         verified = self.is_verified
         witness = self.witness_count
-    
+
         if contact == 'physical':
             if verified is True:
                 return self
@@ -45,7 +45,8 @@ class AlienContact(BaseModel):
             if witness >= 3:
                 return self
             else:
-                raise ValueError(f'{contact} contact type must include at least 3 witnesses')
+                raise ValueError(f'{contact} contact type must include \
+at least 3 witnesses')
         else:
             return self
 
@@ -55,7 +56,8 @@ class AlienContact(BaseModel):
         msg = self.message_received
         if signal > 7:
             if msg is None:
-                raise ValueError(f'Strong signal ({signal}) must include a message received')
+                raise ValueError(f'Strong signal ({signal}) \
+must include a message received')
             else:
                 return self
         else:
@@ -78,9 +80,30 @@ data = {
 def alien() -> None:
     try:
         contact = AlienContact(**data)
+        print(f'ID: {contact.contact_id}')
+        print(f"Type: {contact.contact_type.value}")
+        print(f"Location: {contact.location}")
+        print(f"Signal: {contact.signal_strength}/10")
+        print(f"Duration: {contact.duration_minutes} minutes")
+        print(f"Witnesses: {contact.witness_count}")
+        if contact.message_received:
+            print(f"Message: {contact.message_received}")
     except ValidationError as e:
         for error in e.errors():
-            print(error['msg'])
+            loc = error['loc']
+            loc_str = ".".join(str(x) for x in loc)
+            if loc_str:
+                print(f"Error - {loc_str}: {error['msg']}")
+            else:
+                print(f"Error - {error['msg']} ")
+
 
 if __name__ == "__main__":
+    print("Alien Contact Log Validation")
+    print("======================================")
+    print("Valid contact report:")
+    alien()
+    data['witness_count'] = 1
+    print("\n======================================")
+    print("Expected Validation Error:")
     alien()

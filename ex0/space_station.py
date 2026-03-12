@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from datetime import datetime
 from typing import Optional
 
@@ -42,7 +42,7 @@ data_2 = {
 }
 
 
-def space_station() -> None
+def space_station() -> None:
     station = (SpaceStation(**data))
     print("Valid stations created:")
     print(f"ID: {station.station_id}")
@@ -75,6 +75,7 @@ def bad_station() -> None:
     if station.notes:
         print(f"Notes: {station.notes}")
 
+
 if __name__ == "__main__":
     print("Space Station Data Validation")
     print("========================================")
@@ -82,6 +83,8 @@ if __name__ == "__main__":
         space_station()
         print("\n========================================")
         bad_station()
-    except Exception as e:
-        print(e)
-    
+    except ValidationError as e:
+        for error in e.errors():
+            loc = error['loc']
+            loc_str = ".".join(str(x) for x in loc)
+            print(f"Error for {loc_str}: {error['msg']}")
